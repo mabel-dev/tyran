@@ -1,0 +1,19 @@
+[package]
+name = "rust_regex_bench"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# A C interface to the regex crate, linked into ../bench_cpp by ../build_cpp.sh.
+[lib]
+crate-type = ["staticlib"]
+path = "lib.rs"
+
+[dependencies]
+regex = "1"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = true
+panic = "abort"

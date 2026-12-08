@@ -1,3 +1,5 @@
+<p align="center"><img src="icon.png" alt="tyran" width="180"></p>
+
 # tyran
 
 A small regex engine written for SQL engines: RE2 syntax, RE2 answers, matched
@@ -15,6 +17,9 @@ pip install tyran
 
 Wheels are published for Python 3.11 to 3.14 on Linux (x86-64 and aarch64) and
 macOS (arm64). There are no install dependencies.
+
+Tyran itself is C++; the Python package is a thin layer over it. C++ projects
+build tyran's sources in directly: see [Using tyran from C++](docs/cpp.md).
 
 ## A first look
 
@@ -66,6 +71,9 @@ that names the reason. It is never run slowly or approximately instead.
   extracting, and execution tiers.
 - [Pattern syntax](docs/syntax.md) — what is accepted, what is refused, and
   what matching over bytes means for text.
+- [Using tyran from C++](docs/cpp.md) — the sources to build, and the C++ API.
+- [Benchmarks](benchmarks/README.md) — scripts comparing tyran with other
+  regex engines from Python and from C++.
 
 ## Licence
 

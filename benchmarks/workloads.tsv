@@ -1,0 +1,16 @@
+# name	op	template	pattern
+# One workload per line, tab-separated, read by bench_python.py and bench_cpp.cpp.
+# The pattern is the last field so no field ends a line (editors strip trailing
+# whitespace, and a template can be empty or a single space).
+# op: match (rows matching), count (matches over all rows), replace, extract (group 1).
+# Templates use \N for groups. Extract patterns name their group (?P<g>...) because
+# PyArrow's extract_regex needs a named group; every engine here accepts the syntax.
+literal-strip	replace		www\.
+literal-rare	match		quick
+digits	replace	#	[0-9]+
+whitespace	replace	 	\s+
+url-host	extract		^https?://(?:www\.)?(?P<g>[^/]+)/
+query-id	extract		[?&]id=(?P<g>[^&]*)
+date-swap	replace	\3/\2/\1	(\d{4})-(\d{2})-(\d{2})
+log-level	count		(?i)error|warn
+image-suffix	match		\.(?:png|jpe?g|gif)$
