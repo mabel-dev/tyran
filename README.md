@@ -68,41 +68,46 @@ that names the reason. It is never run slowly or approximately instead.
 ## How fast
 
 Milliseconds for 200,000 URL-like and log-line subjects (10.1 MB), best of 5,
-one thread; smaller is better. Every engine gave the same answers as tyran.
+one thread; smaller is better. Every engine gave the same answers as tyran
+(`std::regex` cannot express `(?m)`).
 
 From C++, engine against engine:
 
 | workload | pattern | tyran | RE2 | Rust `regex` | `std::regex` |
 |---|---|---:|---:|---:|---:|
-| replace | `www\.` | 13.4 | 12.9 | **7.3** | 306.0 |
-| match | `quick` | 2.6 | 5.8 | **2.2** | 232.6 |
-| replace | `[0-9]+` | **20.2** | 46.7 | 27.8 | 596.2 |
-| replace | `\s+` | **26.8** | 62.0 | 35.9 | 575.8 |
-| extract | `^https?://(?:www\.)?(?P<g>[^/]+)/` | **12.6** | 18.3 | 14.4 | 465.9 |
-| extract | `[?&]id=(?P<g>[^&]*)` | 8.7 | 18.1 | **7.0** | 627.8 |
-| replace | `(\d{4})-(\d{2})-(\d{2})` → `\3/\2/\1` | **21.0** | 29.4 | 23.2 | 662.2 |
-| count | `(?i)error\|warn` | 20.2 | 21.5 | **11.3** | 579.7 |
-| match | `\.(?:png\|jpe?g\|gif)$` | 5.0 | 3.7 | **1.8** | 471.9 |
+| replace | `www\.` | 12.8 | 13.2 | **8.3** | 312.5 |
+| match | `quick` | 2.7 | 6.2 | **2.3** | 243.4 |
+| replace | `[0-9]+` | **21.6** | 49.8 | 28.7 | 598.1 |
+| replace | `\s+` | **28.7** | 64.7 | 37.9 | 572.1 |
+| extract | `^https?://(?:www\.)?(?P<g>[^/]+)/` | **12.8** | 19.9 | 15.6 | 475.0 |
+| extract | `[?&]id=(?P<g>[^&]*)` | 10.0 | 17.7 | **7.0** | 598.8 |
+| replace | `(\d{4})-(\d{2})-(\d{2})` → `\3/\2/\1` | **22.7** | 31.4 | 23.1 | 697.8 |
+| count | `(?i)error\|warn` | 13.5 | 22.3 | **10.7** | 567.9 |
+| match | `\.(?:png\|jpe?g\|gif)$` | 5.3 | 3.9 | **1.8** | 466.8 |
+| count | `\b[a-z]+\b` | 30.2 | 72.8 | **29.0** | 629.7 |
+| match | `(?m)^https?://` | **4.0** | 12.3 | 4.7 | — |
 
 From Python, called once per subject:
 
 | workload | pattern | tyran | `re` |
 |---|---|---:|---:|
-| replace | `www\.` | **7.9** | 18.0 |
-| match | `quick` | **4.5** | 11.7 |
-| replace | `[0-9]+` | **18.0** | 100.9 |
-| replace | `\s+` | **24.6** | 133.4 |
-| extract | `^https?://(?:www\.)?(?P<g>[^/]+)/` | **19.2** | 19.9 |
-| extract | `[?&]id=(?P<g>[^&]*)` | **12.3** | 36.5 |
-| replace | `(\d{4})-(\d{2})-(\d{2})` → `\3/\2/\1` | **17.2** | 105.3 |
-| count | `(?i)error\|warn` | **22.0** | 127.8 |
-| match | `\.(?:png\|jpe?g\|gif)$` | **7.0** | 15.3 |
+| replace | `www\.` | **8.2** | 18.7 |
+| match | `quick` | **4.6** | 12.1 |
+| replace | `[0-9]+` | **19.0** | 101.0 |
+| replace | `\s+` | **26.5** | 135.3 |
+| extract | `^https?://(?:www\.)?(?P<g>[^/]+)/` | **19.6** | 20.3 |
+| extract | `[?&]id=(?P<g>[^&]*)` | **13.5** | 36.7 |
+| replace | `(\d{4})-(\d{2})-(\d{2})` → `\3/\2/\1` | **16.0** | 106.4 |
+| count | `(?i)error\|warn` | **16.0** | 132.5 |
+| match | `\.(?:png\|jpe?g\|gif)$` | **7.2** | 15.7 |
+| count | `\b[a-z]+\b` | **38.1** | 179.5 |
+| match | `(?m)^https?://` | **6.1** | 28.1 |
 
 Apple M5 Pro, macOS 26.6, Apple clang 21, RE2 as vendored in opteryx-core,
-Rust `regex` 1.13.2 with Unicode off, Python 3.14; 2026-12-08. PCRE2 with JIT,
+Rust `regex` 1.13.2 with Unicode off, Python 3.14; 2026-12-10. PCRE2 10.49 with JIT,
 a backtracking engine without tyran's linear-time guarantee, is also in the C++
-benchmark: it is faster than tyran on five of these nine, level on `[0-9]+`
-and `\s+`, and slower on `quick` and the suffix match. The scripts, and how
+benchmark: it is faster than tyran on six of these eleven, level on `[0-9]+`,
+`\s+` and `(?m)^https?://`, and slower on `quick` and the suffix match. The scripts, and how
 to run them, are in [benchmarks](benchmarks/README.md).
 
 ## Documentation

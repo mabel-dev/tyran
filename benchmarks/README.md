@@ -1,7 +1,7 @@
 # Benchmarks
 
 Scripts that compare tyran with other regex engines on the same subjects and the
-same patterns. No results are published here yet.
+same patterns. Results are in the [top-level README](../README.md#how-fast).
 
 | file | what it is |
 |---|---|

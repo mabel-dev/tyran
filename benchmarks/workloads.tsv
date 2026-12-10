@@ -14,3 +14,5 @@ query-id	extract		[?&]id=(?P<g>[^&]*)
 date-swap	replace	\3/\2/\1	(\d{4})-(\d{2})-(\d{2})
 log-level	count		(?i)error|warn
 image-suffix	match		\.(?:png|jpe?g|gif)$
+word-count	count		\b[a-z]+\b
+line-start	match		(?m)^https?://
