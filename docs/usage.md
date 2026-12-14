@@ -81,6 +81,31 @@ either.extract(b"xbz", 1)              # None: the match used group 2
 `group_count` is the number of capture groups in the pattern. Asking for a
 group beyond it raises `ValueError`.
 
+## Search and find all
+
+`search(subject)` returns where the first match is, and `findall(subject)`
+where every non-overlapping match is, left to right. Each match is a tuple of
+`(begin, end)` offsets, one per group: group 0 is the whole match, and a group
+the match did not use is `None`. `search` returns `None` when nothing matches;
+`findall` returns an empty list.
+
+```python
+pairs = tyran.Regex(tyran.compile(rb"(\w+)=(\d+)?"))
+pairs.search(b"a=1 b=")    # ((0, 3), (0, 1), (2, 3))
+pairs.findall(b"a=1 b=")   # [((0, 3), (0, 1), (2, 3)), ((4, 6), (4, 5), None)]
+```
+
+Slice the subject for the bytes:
+
+```python
+subject = b"a=1 b="
+[subject[m[1][0]:m[1][1]] for m in pairs.findall(subject)]   # [b"a", b"b"]
+```
+
+`findall` returns the matches `count` counts and `replace` replaces, so empty
+matches follow RE2: an empty match directly after a match is skipped.
+`x*` on `x` is one match, where Python's `re.findall` gives two.
+
 ## Execution tiers
 
 The compiler picks one way to run each pattern and records it in the program.

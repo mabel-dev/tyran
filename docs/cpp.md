@@ -100,6 +100,14 @@ int main() {
 - `extract(subject, length, group, begin, size)` — the first match's group.
   False when there is no match; true with `begin == kNoPosition` when the
   match did not use the group.
+- `search(subject, length, caps)` — the first match with every group: fills
+  the `std::vector<size_t>` `caps` with `2 * (group_count + 1)` slots, the
+  bounds of group g at `caps[2g]` and `caps[2g + 1]`, `kNoPosition` for a group
+  the match did not use. False when there is no match.
+- `find_all(subject, length, spans)` — every non-overlapping match, the ones
+  `count` counts: appends each match's `2 * (group_count + 1)` slots to the
+  `std::vector<size_t>` `spans`, laid out as `search`'s. Returns the number of
+  matches.
 - `find(subject, length, start, caps, slot_count)` — the leftmost match at or
   after `start`, with group bounds in `caps`.
 

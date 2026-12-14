@@ -113,7 +113,7 @@ to run them, are in [benchmarks](benchmarks/README.md).
 ## Documentation
 
 - [Using tyran](docs/usage.md) — compiling, matching, counting, replacing,
-  extracting, and execution tiers.
+  extracting, searching, and execution tiers.
 - [Pattern syntax](docs/syntax.md) — what is accepted, what is refused, and
   what matching over bytes means for text.
 - [Using tyran from C++](docs/cpp.md) — the sources to build, and the C++ API.
