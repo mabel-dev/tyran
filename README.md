@@ -67,47 +67,48 @@ that names the reason. It is never run slowly or approximately instead.
 
 ## How fast
 
-Milliseconds for 200,000 URL-like and log-line subjects (10.1 MB), best of 5,
-one thread; smaller is better. Every engine gave the same answers as tyran
+Milliseconds for 200,000 URL-like and log-line subjects (10.1 MB), best of
+three runs of 5, one thread; smaller is better. Every engine gave the same answers as tyran
 (`std::regex` cannot express `(?m)`).
 
 From C++, engine against engine:
 
 | workload | pattern | tyran | RE2 | Rust `regex` | `std::regex` |
 |---|---|---:|---:|---:|---:|
-| replace | `www\.` | 12.8 | 13.2 | **8.3** | 312.5 |
-| match | `quick` | 2.7 | 6.2 | **2.3** | 243.4 |
-| replace | `[0-9]+` | **21.6** | 49.8 | 28.7 | 598.1 |
-| replace | `\s+` | **28.7** | 64.7 | 37.9 | 572.1 |
-| extract | `^https?://(?:www\.)?(?P<g>[^/]+)/` | **12.8** | 19.9 | 15.6 | 475.0 |
-| extract | `[?&]id=(?P<g>[^&]*)` | 10.0 | 17.7 | **7.0** | 598.8 |
-| replace | `(\d{4})-(\d{2})-(\d{2})` → `\3/\2/\1` | **22.7** | 31.4 | 23.1 | 697.8 |
-| count | `(?i)error\|warn` | 13.5 | 22.3 | **10.7** | 567.9 |
-| match | `\.(?:png\|jpe?g\|gif)$` | 5.3 | 3.9 | **1.8** | 466.8 |
-| count | `\b[a-z]+\b` | 30.2 | 72.8 | **29.0** | 629.7 |
-| match | `(?m)^https?://` | **4.0** | 12.3 | 4.7 | — |
+| replace | `www\.` | 12.2 | 12.8 | **8.1** | 298.3 |
+| match | `quick` | **2.2** | 5.9 | 2.3 | 239.8 |
+| replace | `[0-9]+` | **20.2** | 46.6 | 28.0 | 605.6 |
+| replace | `\s+` | **29.3** | 62.1 | 37.3 | 570.9 |
+| extract | `^https?://(?:www\.)?(?P<g>[^/]+)/` | 15.7 | 19.1 | **14.8** | 476.9 |
+| extract | `[?&]id=(?P<g>[^&]*)` | **3.4** | 16.9 | 6.7 | 581.6 |
+| replace | `(\d{4})-(\d{2})-(\d{2})` → `\3/\2/\1` | **17.0** | 29.2 | 23.4 | 672.2 |
+| count | `(?i)error\|warn` | 14.0 | 21.2 | **10.7** | 563.2 |
+| match | `\.(?:png\|jpe?g\|gif)$` | 4.7 | 3.8 | **1.7** | 470.9 |
+| count | `\b[a-z]+\b` | 29.2 | 71.6 | **28.4** | 632.9 |
+| match | `(?m)^https?://` | **3.5** | 12.1 | 5.0 | — |
 
 From Python, called once per subject:
 
 | workload | pattern | tyran | `re` |
 |---|---|---:|---:|
-| replace | `www\.` | **8.2** | 18.7 |
-| match | `quick` | **4.6** | 12.1 |
-| replace | `[0-9]+` | **19.0** | 101.0 |
-| replace | `\s+` | **26.5** | 135.3 |
-| extract | `^https?://(?:www\.)?(?P<g>[^/]+)/` | **19.6** | 20.3 |
-| extract | `[?&]id=(?P<g>[^&]*)` | **13.5** | 36.7 |
-| replace | `(\d{4})-(\d{2})-(\d{2})` → `\3/\2/\1` | **16.0** | 106.4 |
-| count | `(?i)error\|warn` | **16.0** | 132.5 |
-| match | `\.(?:png\|jpe?g\|gif)$` | **7.2** | 15.7 |
-| count | `\b[a-z]+\b` | **38.1** | 179.5 |
-| match | `(?m)^https?://` | **6.1** | 28.1 |
+| replace | `www\.` | **7.3** | 17.7 |
+| match | `quick` | **4.0** | 11.7 |
+| replace | `[0-9]+` | **18.7** | 100.6 |
+| replace | `\s+` | **27.9** | 134.4 |
+| extract | `^https?://(?:www\.)?(?P<g>[^/]+)/` | 21.2 | **20.3** |
+| extract | `[?&]id=(?P<g>[^&]*)` | **7.2** | 37.2 |
+| replace | `(\d{4})-(\d{2})-(\d{2})` → `\3/\2/\1` | **13.9** | 106.1 |
+| count | `(?i)error\|warn` | **15.5** | 131.5 |
+| match | `\.(?:png\|jpe?g\|gif)$` | **6.7** | 15.7 |
+| count | `\b[a-z]+\b` | **30.1** | 171.2 |
+| match | `(?m)^https?://` | **5.5** | 28.3 |
 
-Apple M5 Pro, macOS 26.6, Apple clang 21, RE2 as vendored in opteryx-core,
-Rust `regex` 1.13.2 with Unicode off, Python 3.14; 2026-12-10. PCRE2 10.49 with JIT,
+tyran 0.2.1 built from source, Apple M5 Pro, macOS 26.6, Apple clang 21, RE2 as vendored in opteryx-core,
+Rust `regex` 1.13.2 with Unicode off, Python 3.14; 2026-12-28. PCRE2 10.49 with JIT,
 a backtracking engine without tyran's linear-time guarantee, is also in the C++
-benchmark: it is faster than tyran on six of these eleven, level on `[0-9]+`,
-`\s+` and `(?m)^https?://`, and slower on `quick` and the suffix match. The scripts, and how
+benchmark: it is faster than tyran on five of these eleven, within 10% on
+`[0-9]+`, `\s+` and `(?m)^https?://`, and slower on `quick`, `[?&]id=` and the
+suffix match. The scripts, and how
 to run them, are in [benchmarks](benchmarks/README.md).
 
 ## Documentation
